@@ -1090,6 +1090,7 @@
             <div class="pill pill-gold">💰 <span id="hud-gold">0</span></div>
           </div>
           <div class="hud-group">
+            <button id="btn-autopick" class="icon-btn" style="width:auto;padding:0 7px;font-size:11px;font-weight:800" title="开启后自动选择战术空投，不中断战斗" aria-label="自动空投">🤖手动</button>
             <button id="btn-mute" class="icon-btn" title="开关音效" aria-label="开关音效">🔊</button>
             <button id="btn-pause" class="icon-btn" title="暂停游戏" aria-label="暂停游戏">⏸</button>
           </div>
@@ -1128,18 +1129,18 @@
 
       <!-- Bottom Controls -->
       <div id="bottom-controls">
-        <div class="hint-badge">拖动 / A·D · 空格空袭 · E机甲</div>
+        <div class="hint-badge">拖动 / A·D · 空格万剑 · E法相</div>
         <div class="skill-dock">
           <button id="overdrive-btn" type="button" title="启动机甲过载 (E)">
             <div id="overdrive-cd-overlay"></div>
             <span class="skill-icon">🤖</span>
-            <span class="skill-label">机甲过载</span>
+            <span class="skill-label">法相金身</span>
             <span id="overdrive-cd-text"></span>
           </button>
           <button id="skill-btn" type="button" title="释放轨道空袭 (Space)">
             <div id="skill-cd-overlay"></div>
             <span class="skill-icon">🚀</span>
-            <span class="skill-label">空袭支援</span>
+            <span class="skill-label">万剑归宗</span>
             <span id="skill-cd-text"></span>
           </button>
         </div>
@@ -1235,6 +1236,30 @@
             <button id="btn-restart-pause" class="btn-secondary" type="button">🔄 重开本关</button>
             <button id="btn-shelter-pause" class="btn-secondary" type="button">🏗️ 返回避难所</button>
           </div>
+        </div>
+      </div>
+
+      <!-- Stage Clear Continue / Retreat 30s Modal -->
+      <div id="stage-clear-overlay" class="overlay">
+        <div class="card" style="max-width:360px">
+          <div class="title-block">
+            <div class="game-badge" style="color:#4ade80;border-color:rgba(74,222,128,0.5);background:rgba(22,163,74,0.2)">STAGE CLEAR</div>
+            <h2 id="sc-title" class="game-title" style="font-size:22px">第 1 关 突破成功！</h2>
+            <p id="sc-sub" class="game-subtitle">已收缴战利品，是否继续向下一战区突围？</p>
+          </div>
+          <div class="stat-list">
+            <div class="stat-item">
+              <div class="k">本关通关奖励</div>
+              <div id="sc-gold" class="v" style="color:#fcd34d">+120 金</div>
+            </div>
+            <div class="stat-item">
+              <div class="k">能量核心奖励</div>
+              <div id="sc-cores" class="v" style="color:#38bdf8">+1 核</div>
+            </div>
+          </div>
+          <button id="btn-sc-continue" class="btn-primary" type="button">▶ 继续下一关 (30s)</button>
+          <button id="btn-sc-retreat" class="btn-secondary" type="button">🏁 直接结束并登榜结算</button>
+          <div class="controls-tip">30 秒内未操作将自动进入下一关</div>
         </div>
       </div>
 
@@ -1377,56 +1402,56 @@
         {
           id: 'hq',
           name: '🏛️ 指挥部 HQ',
-          desc: (lvl) => `开局小队 ${1 + lvl} 人，提升编制上限`,
-          baseCost: 80,
-          costMul: 1.6,
+          desc: (lvl) => `等级 ${lvl}/99 · 开局 ${1 + Math.min(30, lvl)} 人 / 上限 ${45 + lvl * 2}`,
+          baseCost: 70,
+          costStep: 55,
           currency: 'gold',
-          maxLvl: 20
+          maxLvl: 99
         },
         {
           id: 'weapon',
           name: '🔫 军械库',
-          desc: (lvl) => `基础火力 +${lvl * 22}%，暴击率 ${10 + lvl * 2}%`,
-          baseCost: 60,
-          costMul: 1.52,
+          desc: (lvl) => `火力等级 ${lvl}/99 · 基础单发 ${Math.round(14 + lvl * 4.5)}`,
+          baseCost: 55,
+          costStep: 45,
           currency: 'gold',
-          maxLvl: 25
+          maxLvl: 99
         },
         {
           id: 'barracks',
           name: '⚡ 训练营',
-          desc: (lvl) => `基础射速 +${lvl * 10}%，机动更迅捷`,
-          baseCost: 70,
-          costMul: 1.55,
+          desc: (lvl) => `攻速等级 ${lvl}/99 · 射速值 ${(4.7 + lvl * 0.28).toFixed(1)}`,
+          baseCost: 60,
+          costStep: 48,
           currency: 'gold',
-          maxLvl: 20
+          maxLvl: 99
         },
         {
           id: 'airstrike',
           name: '🚀 轨道空袭',
-          desc: (lvl) => `导弹伤害 ${280 + lvl * 125}，冷却 ${Math.max(7, 17 - lvl)}秒`,
+          desc: (lvl) => `空袭等级 ${lvl}/99 · 伤害 ${280 + lvl * 95} / 冷却 ${Math.max(6, 17 - Math.floor(lvl / 4))}s`,
           baseCost: 2,
-          costMul: 1.45,
+          costStep: 1,
           currency: 'cores',
-          maxLvl: 12
+          maxLvl: 99
         },
         {
           id: 'shield',
           name: '🛡️ 护盾发生器',
-          desc: (lvl) => `开局自带 ${lvl} 层能量护盾抵挡伤害`,
-          baseCost: 110,
-          costMul: 1.75,
+          desc: (lvl) => `护盾等级 ${lvl}/99 · 开局 ${Math.min(25, lvl)} 层护盾`,
+          baseCost: 95,
+          costStep: 75,
           currency: 'gold',
-          maxLvl: 10
+          maxLvl: 99
         },
         {
           id: 'radar',
           name: '💰 掠夺雷达',
-          desc: (lvl) => `全局金币获取 +${lvl * 18}%`,
-          baseCost: 90,
-          costMul: 1.62,
+          desc: (lvl) => `掠夺等级 ${lvl}/99 · 收益倍率 ×${(1 + lvl * 0.12).toFixed(2)}`,
+          baseCost: 80,
+          costStep: 62,
           currency: 'gold',
-          maxLvl: 15
+          maxLvl: 99
         }
       ];
 
@@ -1448,30 +1473,30 @@
         {
           id: 'incendiary',
           icon: '🔥',
-          title: '高爆燃烧弹',
-          desc: '子弹附带灼烧效果，命中爆发火花并造成 +25% 额外伤害',
-          apply: (g) => { g.perks.fire = (g.perks.fire || 0) + 1; g.dmgBonus += 0.25; }
+          title: '高爆燃烧弹 Lv+1',
+          desc: '燃烧等级 +1，全队火力跃升并附带持续灼烧（最高99级）',
+          apply: (g) => { g.perks.fire = Math.min(99, (g.perks.fire || 0) + 1); g.dmgLvl = Math.min(99, g.dmgLvl + 1); g.dmgBonus = calcLevelDmgMul(g.dmgLvl); }
         },
         {
           id: 'cryo',
           icon: '❄️',
-          title: '液氮冰霜弹',
-          desc: '命中减速丧尸 38%，大幅降低尸潮贴脸压力',
-          apply: (g) => { g.perks.frost = (g.perks.frost || 0) + 1; }
+          title: '液氮冰霜弹 Lv+1',
+          desc: '冰霜等级 +1，冻结减速敌群并触发碎冰重击（最高99级）',
+          apply: (g) => { g.perks.frost = Math.min(99, (g.perks.frost || 0) + 1); }
         },
         {
           id: 'lightning',
           icon: '⚡',
-          title: '电弧连锁弹',
-          desc: '射击时高频触发连锁闪电，弹射伤害周围 3 名敌人',
-          apply: (g) => { g.perks.chain = (g.perks.chain || 0) + 1; }
+          title: '电弧连锁弹 Lv+1',
+          desc: '雷电等级 +1，高频连锁闪电弹射周围敌群（最高99级）',
+          apply: (g) => { g.perks.chain = Math.min(99, (g.perks.chain || 0) + 1); }
         },
         {
           id: 'overdrive',
           icon: '💥',
-          title: '狂暴火力过载',
-          desc: '本局射速 +32%、暴击率 +12%，火力倾泻更爽快',
-          apply: (g) => { g.rateBonus += 0.32; g.critChance += 0.12; }
+          title: '狂暴火力过载 Lv+1',
+          desc: '火力等级 +3、攻速等级 +2，持续强化全队输出（最高99级）',
+          apply: (g) => { g.dmgLvl = Math.min(99, g.dmgLvl + 2); g.rateLvl = Math.min(99, g.rateLvl + 1); g.dmgBonus = calcLevelDmgMul(g.dmgLvl); g.rateBonus = 1 + g.rateLvl * 0.12; g.critChance = Math.min(0.85, g.critChance + 0.06); }
         },
         {
           id: 'reinforce',
@@ -1516,9 +1541,23 @@
         {
           id: 'flamethrower',
           icon: '🔥',
-          title: '重型喷火器副炮',
-          desc: '队长前方持续喷射高温烈焰，无视护盾灼烧所有贴脸敌人',
-          apply: (g) => { g.perks.flame = (g.perks.flame || 0) + 1; }
+          title: '三昧真火喷射 Lv+1',
+          desc: '前方持续喷射三昧真火并发射穿透火球，附带百分比灼烧',
+          apply: (g) => { g.perks.flame = Math.min(99, (g.perks.flame || 0) + 1); }
+        },
+        {
+          id: 'pct_shred',
+          icon: '🩸',
+          title: '斩妖破血剑诀 Lv+1',
+          desc: '每次剑气命中附加目标最大生命 2.5% 真实伤害（后期打肉必备）',
+          apply: (g) => { g.perks.pctShred = Math.min(99, (g.perks.pctShred || 0) + 1); }
+        },
+        {
+          id: 'sky_thunder',
+          icon: '🌩️',
+          title: '九霄天劫神雷 Lv+1',
+          desc: '每 3 秒劈落天劫金雷，直接削减最高血量目标 14% 最大生命',
+          apply: (g) => { g.perks.thunder = Math.min(99, (g.perks.thunder || 0) + 1); }
         }
       ];
 
@@ -1545,6 +1584,7 @@
 
       const defaultSave = () => ({
         playerName: '末日指挥官',
+        autoPick: false,
         gold: 150,
         cores: 2,
         maxStage: 1,
@@ -1588,8 +1628,10 @@
         }
       }
 
+      function calcLevelDmgMul(lvl) { return Math.pow(1.085, lvl) * (1 + lvl * 0.15); }
       function getUpgradeCost(def, lvl) {
-        return Math.round(def.baseCost * Math.pow(def.costMul, lvl));
+        if (def.currency === 'cores') return Math.round(def.baseCost + lvl * 1.4 + Math.floor(lvl * lvl * 0.08));
+        return Math.round(def.baseCost + lvl * def.costStep + lvl * lvl * 12);
       }
 
       // ==========================================
@@ -1660,8 +1702,82 @@
           src.stop(now + dur);
         }
 
+        // Infinite Procedural Xianxia-Electro BGM Composer (Fresh unique track every play & every stage!)
+        const XIANXIA_SCALES = [
+          { title: '御剑电音', notes: [293.7, 329.6, 370.0, 440.0, 493.9, 587.3, 659.3, 740.0, 880.0, 987.8] },
+          { title: '蝶恋变奏', notes: [261.6, 293.7, 329.6, 392.0, 440.0, 523.3, 587.3, 659.3, 784.0, 880.0] },
+          { title: '蜀山仙韵', notes: [220.0, 261.6, 293.7, 329.6, 392.0, 440.0, 523.3, 587.3, 659.3, 784.0] },
+          { title: '锁妖狂想', notes: [329.6, 392.0, 440.0, 493.9, 587.3, 659.3, 784.0, 880.0, 987.8, 1174.7] },
+          { title: '苍穹破晓', notes: [196.0, 220.0, 246.9, 293.7, 329.6, 392.0, 440.0, 493.9, 587.3, 659.3] }
+        ];
+        const BGM_SUFFIXES = ['·电音版', '·魔性Disco', '·霓虹剑舞', '·赛博古风', '·超燃Remix'];
+        let bgmTimer = null;
+        let bgmStep = 0;
+        let currentTrack = null;
+
+        function composeRandomTrack() {
+          const sc = XIANXIA_SCALES[Math.floor(Math.random() * XIANXIA_SCALES.length)];
+          const bpm = 132 + Math.floor(Math.random() * 26);
+          const leadWave = ['triangle', 'square', 'sawtooth'][Math.floor(Math.random() * 3)];
+          const beatStyle = Math.floor(Math.random() * 3);
+          const bass = [0, 1, 2, 3].map(() => sc.notes[Math.floor(Math.random() * 4)] * 0.5);
+          const lead = [];
+          let cur = 4 + Math.floor(Math.random() * 4);
+          for (let i = 0; i < 16; i++) {
+            if (i % 4 === 3 && Math.random() < 0.25) { lead.push(0); continue; }
+            const jump = [-2, -1, 1, 2][Math.floor(Math.random() * 4)];
+            cur = Math.max(3, Math.min(sc.notes.length - 1, cur + jump));
+            lead.push(sc.notes[cur]);
+          }
+          lead[8] = lead[0]; lead[9] = lead[1]; lead[10] = lead[2];
+          return { name: sc.title + BGM_SUFFIXES[Math.floor(Math.random() * BGM_SUFFIXES.length)], bpm, leadWave, beatStyle, bass, lead };
+        }
+
+        function startBgm(randomTrack) {
+          if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+          if (randomTrack || !currentTrack) currentTrack = composeRandomTrack();
+          bgmStep = 0;
+          const stepMs = Math.round((60 / currentTrack.bpm / 2) * 1000);
+          bgmTimer = setInterval(() => {
+            if (muted || mode !== 'playing') return;
+            const c = ensureCtx();
+            if (!c) return;
+            const idx = bgmStep % 16;
+            if (idx % 4 === 0 || (currentTrack.beatStyle === 1 && idx === 14)) playTone(135, 36, 0.11, 'sine', 0.11);
+            if (idx % 2 === 1 || (currentTrack.beatStyle === 2 && idx % 4 === 2)) playNoise(0.03, 0.028, 3600);
+            const bFreq = currentTrack.bass[Math.floor(idx / 4) % 4];
+            if (idx % 2 === 0) playTone(bFreq, bFreq * 0.97, 0.14, 'sawtooth', 0.044);
+            const lFreq = currentTrack.lead[idx];
+            if (lFreq) {
+              playTone(lFreq, lFreq * 1.008, 0.16, currentTrack.leadWave, 0.056);
+              if (idx % 4 === 0) playTone(lFreq * 0.5, lFreq * 0.5, 0.16, 'triangle', 0.028);
+            }
+            bgmStep++;
+          }, stepMs);
+          return currentTrack.name;
+        }
+
+        function stopBgm() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
+
+        function bossScream(kind) {
+          const c = ensureCtx();
+          if (!c) return;
+          if (kind === 'laugh') {
+            [560, 460, 540, 390].forEach((f, idx) => setTimeout(() => playTone(f, f * 0.78, 0.09, 'sawtooth', 0.085), idx * 95));
+          } else if (kind === 'hurt') {
+            playTone(320, 740, 0.14, 'triangle', 0.11);
+            setTimeout(() => playTone(740, 180, 0.18, 'sawtooth', 0.09), 110);
+          } else {
+            playTone(720, 110, 0.34, 'sawtooth', 0.12);
+            setTimeout(() => playTone(480, 95, 0.25, 'square', 0.08), 80);
+          }
+        }
+
         return {
           unlock() { ensureCtx(); },
+          startBgm,
+          stopBgm,
+          bossScream,
           toggleMute() {
             muted = !muted;
             return muted;
@@ -1766,6 +1882,7 @@
       const comboNum = document.getElementById('combo-num');
       const comboSub = document.getElementById('combo-sub');
 
+      const btnAutoPick = document.getElementById('btn-autopick');
       const btnMute = document.getElementById('btn-mute');
       const btnPause = document.getElementById('btn-pause');
       const skillBtn = document.getElementById('skill-btn');
@@ -1779,6 +1896,11 @@
       const perkOverlay = document.getElementById('perk-overlay');
       const perkCardsEl = document.getElementById('perk-cards');
       const pauseOverlay = document.getElementById('pause-overlay');
+      const stageClearOverlay = document.getElementById('stage-clear-overlay');
+      const scTitle = document.getElementById('sc-title');
+      const scGold = document.getElementById('sc-gold');
+      const scCores = document.getElementById('sc-cores');
+      const btnScContinue = document.getElementById('btn-sc-continue');
       const resultOverlay = document.getElementById('result-overlay');
       const resetOverlay = document.getElementById('reset-overlay');
       const nameOverlay = document.getElementById('name-overlay');
@@ -1864,14 +1986,14 @@
       function createRunState(stageNum) {
         const theme = STAGE_THEMES[(stageNum - 1) % STAGE_THEMES.length];
         const loopTier = Math.floor((stageNum - 1) / STAGE_THEMES.length);
-        const startSquad = 1 + save.upgrades.hq;
-        const baseDmg = 14 * (1 + save.upgrades.weapon * 0.22);
-        const critChance = 0.1 + save.upgrades.weapon * 0.02;
-        const baseRate = 4.7 * (1 + save.upgrades.barracks * 0.1);
-        const moveSpeed = 275 + save.upgrades.barracks * 8;
-        const skillMaxCd = Math.max(7, 17 - save.upgrades.airstrike);
-        const skillDmg = 280 + save.upgrades.airstrike * 125;
-        const goldMul = 1 + save.upgrades.radar * 0.18;
+        const startSquad = 1 + Math.min(30, save.upgrades.hq);
+        const baseDmg = 14 + save.upgrades.weapon * 4.5;
+        const critChance = Math.min(0.65, 0.1 + save.upgrades.weapon * 0.01);
+        const baseRate = 4.7 + save.upgrades.barracks * 0.28;
+        const moveSpeed = Math.min(440, 275 + save.upgrades.barracks * 4);
+        const skillMaxCd = Math.max(6, 17 - Math.floor(save.upgrades.airstrike / 4));
+        const skillDmg = 280 + save.upgrades.airstrike * 95;
+        const goldMul = 1 + save.upgrades.radar * 0.12;
 
         return {
           stage: stageNum,
@@ -1883,7 +2005,13 @@
           playerX: LOGICAL_W / 2,
           squad: startSquad,
           maxSquad: startSquad,
-          shield: save.upgrades.shield || 0,
+          shield: Math.min(25, save.upgrades.shield || 0),
+          dmgLvl: 0,
+          rateLvl: 0,
+          miniBossSpawned: false,
+          miniBoss: null,
+          clearCountdown: 0,
+          pendingNextStage: null,
           drones: 0,
           droneAngle: 0,
           droneFireTimer: 0,
@@ -2003,13 +2131,13 @@
             step = 0;
             label = '人数翻倍';
           } else if (kind === 'rate') {
-            value = 16 + Math.floor(Math.random() * 12);
-            step = 2;
-            label = '射速提升';
+            value = 1 + Math.floor(Math.random() * 2);
+            step = 1;
+            label = '攻速等级';
           } else if (kind === 'dmg') {
-            value = 20 + Math.floor(Math.random() * 14);
-            step = 2;
-            label = '火力强化';
+            value = 1 + Math.floor(Math.random() * 2);
+            step = 1;
+            label = '火力等级';
           } else if (kind === 'shield') {
             value = 2;
             step = 0;
@@ -2035,7 +2163,8 @@
             step,
             label,
             hitFlash: 0,
-            hitsNeeded: Math.max(2, Math.floor(2 + st * 0.42)),
+            hitsNeeded: (kind === 'rate' || kind === 'dmg') ? Math.max(10, Math.floor(10 + game.squad * 0.5 + st * 1.2)) : Math.max(3, Math.floor(3 + st * 0.55)),
+            maxVal: (kind === 'rate' || kind === 'dmg') ? 3 : 99,
             hitAcc: 0,
             triggered: false
           };
@@ -2190,12 +2319,13 @@
         for (let i = 0; i < count; i++) {
           const roll = Math.random();
           let type = forceType || 'walker';
-          let hp = (36 + st * 24 + Math.pow(st, 1.4) * 6) * (1 + progress * 0.85);
-          let speed = 70 + Math.random() * 18 + Math.min(32, st * 2.5);
+          const stageScale = Math.pow(1.32, st - 1);
+          let hp = (48 + st * 28) * stageScale * (1 + progress * 0.95);
+          let speed = 78 + Math.random() * 20 + Math.min(48, st * 3.5);
           let r = 13;
           let color = '#4ade80';
           let gold = 6 + st * 2;
-          let dmgSquad = 1;
+          let dmgSquad = Math.max(1, Math.ceil(game.squad * 0.08));
 
           if (!forceType) {
             if (roll > 0.90 && progress > 0.18) {
@@ -2235,13 +2365,58 @@
 
       function estimatePlayerDps(g) {
         const weapon = WEAPONS[g.weaponTier];
-        const shooters = Math.min(g.squad, 12);
-        const extraPower = g.squad > 12 ? g.squad / 12 : 1;
-        const fireRate = 1 / Math.max(0.052, 1 / (g.baseRate * weapon.rateMul * g.rateBonus));
-        const critAvg = 1 + g.critChance * 0.85;
-        const perShot = shooters * weapon.pellets * g.baseDmg * weapon.dmgMul * g.dmgBonus * extraPower * critAvg;
-        const droneDps = g.drones * (g.baseDmg * 1.45 * g.dmgBonus) / 0.34;
-        return Math.max(180, perShot * fireRate + droneDps);
+        const rawRate = g.baseRate * weapon.rateMul * g.rateBonus;
+        const critAvg = 1 + g.critChance * 0.9;
+        const baseDps = g.squad * weapon.pellets * g.baseDmg * weapon.dmgMul * g.dmgBonus * rawRate * critAvg;
+        const perkMul = 1 + (g.perks.homing || 0) * 0.25 + (g.perks.flame || 0) * 0.2 + (g.perks.nova || 0) * 0.15 + (g.perks.blades || 0) * 0.12;
+        return Math.max(260, baseDps * perkMul);
+      }
+
+      const FUNNY_BOSS_NAMES = [
+        '抽象大番薯王', '熬夜秃头魔尊', '暴躁键盘侠霸主', '广场舞音箱巨兽',
+        '螺蛳粉毒雾领主', '赛博二哈尸王', '量子纠缠土豆怪', '摸鱼成精老怪', '歪嘴战神大西瓜'
+      ];
+      const BOSS_TAUNTS = [
+        '就这小牙签也来给我刮痧？', '我奶奶走位都比你风骚！', '哎哟好舒服，再往左挠挠！',
+        '兄弟你这输出，我站着让你打！', '看我抽象身法，气不气？', '别慌，我只用了三分抽象功力！',
+        '你这飞剑是拼夕夕九块九买的吧？', '吃我一招广场舞大风车！'
+      ];
+      function generateBossDNA() {
+        const bodies = ['hex_mech', 'obsidian_diamond', 'abstract_potato', 'bio_hive', 'cyber_titan'];
+        const limbs = ['dual_axes', 'spider_legs', 'noodle_arms', 'laser_cannons', 'orbit_shards', 'scythe_wings'];
+        const heads = ['googly_derp', 'cool_shades', 'propeller_hat', 'horned_skull', 'triple_eye'];
+        const palettes = [
+          { main: '#b91c1c', dark: '#450a0a', glow: '#f97316', rim: '#fde047' },
+          { main: '#0369a1', dark: '#082f49', glow: '#38bdf8', rim: '#e0f2fe' },
+          { main: '#4d7c0f', dark: '#1a2e05', glow: '#a3e635', rim: '#ecfccb' },
+          { main: '#7e22ce', dark: '#2e1065', glow: '#c084fc', rim: '#f5d0fe' },
+          { main: '#ca8a04', dark: '#422006', glow: '#fde047', rim: '#fef9c3' },
+          { main: '#db2777', dark: '#500724', glow: '#f472b6', rim: '#fce7f3' }
+        ];
+        return {
+          body: bodies[Math.floor(Math.random() * bodies.length)],
+          limb: limbs[Math.floor(Math.random() * limbs.length)],
+          head: heads[Math.floor(Math.random() * heads.length)],
+          pal: palettes[Math.floor(Math.random() * palettes.length)],
+          seed: Math.random() * 100
+        };
+      }
+
+      function spawnMiniBoss() {
+        const st = game.stage;
+        const dps = estimatePlayerDps(game);
+        const maxHp = Math.round(Math.max(900 + st * 700, dps * 6.5));
+        const titles = ['先锋屠戮者', '钢铁猎杀者', '剧毒督军', '虚空先锋', '狂暴指挥官'];
+        game.miniBossSpawned = true;
+        game.miniBoss = {
+          name: titles[Math.floor(Math.random() * titles.length)],
+          dna: generateBossDNA(),
+          x: LOGICAL_W / 2, y: -70, targetY: 165, r: 36,
+          hp: maxHp, maxHp, hitFlash: 0, dir: Math.random() < 0.5 ? 1 : -1,
+          attackTimer: 1.8
+        };
+        showToast(`⚔️ 精英小 Boss「${game.miniBoss.name}」拦截！击杀必爆空投！`);
+        Sound.bossAlarm();
       }
 
       function spawnBoss() {
@@ -2250,10 +2425,15 @@
         const targetFightSec = 14 + Math.min(9, st * 0.8);
         const baseFloor = 2800 + st * 1800 + Math.pow(st, 1.6) * 450;
         const maxHp = Math.round(Math.max(baseFloor, dps * targetFightSec));
+        const archetypes = ['berserker', 'mecha', 'plague', 'void'];
+        const randArch = archetypes[(st - 1 + Math.floor(Math.random() * 2)) % archetypes.length];
         game.bossSpawned = true;
         game.boss = {
-          name: (game.loopTier > 0 ? `精英${game.loopTier + 1}阶·` : '') + game.theme.boss,
-          archetype: game.theme.archetype || 'berserker',
+          name: FUNNY_BOSS_NAMES[Math.floor(Math.random() * FUNNY_BOSS_NAMES.length)],
+          tauntText: BOSS_TAUNTS[Math.floor(Math.random() * BOSS_TAUNTS.length)],
+          tauntTimer: 3.6,
+          archetype: randArch,
+          dna: generateBossDNA(),
           x: LOGICAL_W / 2,
           shieldAngle: 0,
           laserState: 'none', // 'none' | 'warn' | 'fire'
@@ -2287,7 +2467,7 @@
         bossWarning.classList.add('show');
         game.screenFlash = 0.25;
         game.screenFlashColor = 'rgba(220, 38, 38, 0.35)';
-        Sound.bossAlarm();
+        Sound.bossScream('roar');
         setTimeout(() => bossWarning.classList.remove('show'), 2200);
       }
 
@@ -2328,15 +2508,27 @@
 
       function openPerkSelection() {
         if (mode !== 'playing' || !game) return;
+        const pool = [...TACTICAL_PERKS].sort(() => Math.random() - 0.5);
+        const picks = pool.slice(0, 3);
+
+        // If Auto-Pick is ON, automatically pick a high-value perk without pausing combat!
+        if (save.autoPick) {
+          const best = picks.find(p => ['overdrive', 'homing_missiles', 'incendiary', 'saw_blades', 'frost_nova'].includes(p.id)) || picks[0];
+          best.apply(game);
+          if (!game.perkTags.includes(best.icon + best.title.slice(0, 4))) {
+            game.perkTags.push(best.icon + best.title.slice(0, 4));
+          }
+          Sound.airdrop();
+          showToast(`🤖 自动空投：已装配 ${best.icon}${best.title}`);
+          addFloatText(game.playerX, PLAYER_Y - 40, `🤖 ${best.icon} ${best.title}`, '#fde047', 16);
+          return;
+        }
+
         mode = 'perk';
         keys.left = false;
         keys.right = false;
         pointerActive = false;
         Sound.airdrop();
-
-        // Pick 3 unique random perks
-        const pool = [...TACTICAL_PERKS].sort(() => Math.random() - 0.5);
-        const picks = pool.slice(0, 3);
         perkCardsEl.innerHTML = '';
 
         for (const perk of picks) {
@@ -2386,7 +2578,7 @@
 
       function fireSquadWeapons() {
         const weapon = WEAPONS[game.weaponTier];
-        const overdriveMul = (game.overdriveTimer > 0 || game.feverRushTimer > 0) ? 1.85 : 1.0;
+        const overdriveMul = game.overdriveTimer > 0 ? 2.8 : (game.feverRushTimer > 0 ? 1.9 : 1.0);
         const rawRate = game.baseRate * weapon.rateMul * game.rateBonus * overdriveMul;
         // Convert excess fire rate above 16/s into bonus volley power & extra side streams instead of wasting upgrades!
         const rateOverflow = rawRate > 13.3 ? (rawRate / 13.3) : 1.0;
@@ -2397,7 +2589,7 @@
         const totalPellets = Math.min(4, weapon.pellets + (extraLanes >= 2 && weapon.pellets < 3 ? 1 : 0));
         const squadScale = game.squad / Math.max(1, shooters);
         const extraPower = squadScale * rateOverflow;
-        const feverMul = game.combo >= 20 ? 1.25 : 1.0;
+        const feverMul = (game.combo >= 20 ? 1.25 : 1.0) * (game.overdriveTimer > 0 ? 2.2 : 1.0);
         const positions = getSquadPositions();
 
         // Visual bullet scale clearly grows with firepower upgrades!
@@ -2551,8 +2743,18 @@
           if (Math.random() < 0.12) addFloatText(b.x, b.y - 40, '霸体护甲!', '#fde047', 13);
           return;
         }
-        const stunMul = (b.stunTimer > 0) ? 1.5 : 1.0;
-        const effectiveDmg = (fromExplosion ? Math.min(dmg, b.maxHp * 0.085) : dmg) * stunMul;
+        const nowMs = performance.now();
+        if (!b.secStart || nowMs - b.secStart >= 1000) {
+          b.secStart = nowMs;
+          b.secDmgTaken = 0;
+        }
+        const stunMul = (b.stunTimer > 0) ? 1.6 : 1.0;
+        const secCap = b.maxHp * (b.stunTimer > 0 ? 0.12 : 0.075);
+        const remainCap = Math.max(0, secCap - (b.secDmgTaken || 0));
+        const rawEff = (fromExplosion ? Math.min(dmg, b.maxHp * 0.06) : dmg) * stunMul;
+        const effectiveDmg = Math.min(rawEff, remainCap);
+        if (effectiveDmg <= 0) return;
+        b.secDmgTaken = (b.secDmgTaken || 0) + effectiveDmg;
         b.hp -= effectiveDmg;
         b.hitFlash = 0.08;
 
@@ -2609,6 +2811,36 @@
         save.leaderboard = save.leaderboard.slice(0, 20);
       }
 
+      function proceedToNextEndlessStage() {
+        if (!game) return;
+        const nextStage = game.pendingNextStage || (game.stage + 1);
+        const nextTheme = STAGE_THEMES[(nextStage - 1) % STAGE_THEMES.length];
+        game.stage = nextStage;
+        game.loopTier = Math.floor((nextStage - 1) / STAGE_THEMES.length);
+        game.theme = nextTheme;
+        game.elapsed = 0;
+        game.stageDuration = 38 + Math.min(24, nextStage * 1.6);
+        game.bossSpawned = false;
+        game.miniBossSpawned = false;
+        game.miniBoss = null;
+        game.midDropTriggered = false;
+        game.enemyOrbs = [];
+        game.zombies = [];
+        game.hazards = [];
+        game.weatherParticles = createWeatherParticles(nextTheme.weather);
+        bossBarWrap.classList.remove('visible');
+
+        const squadCap = 45 + save.upgrades.hq * 2;
+        game.squad = Math.min(squadCap, game.squad + 2);
+        if (game.squad > game.maxSquad) game.maxSquad = game.squad;
+        mode = 'playing';
+        lastFrameTime = performance.now();
+        showOnlyOverlay(null);
+        const bgmName = Sound.startBgm(true);
+        showToast(`进入第 ${nextStage} 关 · 🎵 ${bgmName}`);
+        openPerkSelection();
+      }
+
       function advanceEndlessStage() {
         const clearedStage = game.stage;
         game.stagesClearedInRun = (game.stagesClearedInRun || 0) + 1;
@@ -2617,44 +2849,36 @@
         game.goldEarned += clearGold;
         game.coresEarnedInRun += clearCores;
 
-        // Persist milestone immediately
         if (clearedStage > (save.maxCleared || 0)) save.maxCleared = clearedStage;
         if (clearedStage >= save.maxStage) save.maxStage = clearedStage + 1;
         updateLeaderboardRecord(save.playerName, save.maxCleared, (save.totalKills || 0) + game.kills, false);
         persistSave();
 
-        // Advance seamlessly into Stage N+1 (Endless Rush!)
-        const nextStage = clearedStage + 1;
-        const nextTheme = STAGE_THEMES[(nextStage - 1) % STAGE_THEMES.length];
-        game.stage = nextStage;
-        game.loopTier = Math.floor((nextStage - 1) / STAGE_THEMES.length);
-        game.theme = nextTheme;
-        game.elapsed = 0;
-        game.stageDuration = 38 + Math.min(24, nextStage * 1.6);
-        game.bossSpawned = false;
-        game.midDropTriggered = false;
-        game.enemyOrbs = [];
-        game.zombies = [];
-        game.weatherParticles = createWeatherParticles(nextTheme.weather);
-        bossBarWrap.classList.remove('visible');
-
-        // Reward squad reinforcement & show banner + 3-choice Tactical Airdrop!
-        game.squad += 2;
-        if (game.squad > game.maxSquad) game.maxSquad = game.squad;
-        showToast(`🎉 突破第 ${clearedStage} 关！+💰${clearGold} +⚡${clearCores}，进入第 ${nextStage} 关`);
-        openPerkSelection();
+        // Pause and let player choose: Continue or End Run (auto-continue in 30s!)
+        mode = 'stage_clear';
+        keys.left = false;
+        keys.right = false;
+        pointerActive = false;
+        game.pendingNextStage = clearedStage + 1;
+        game.clearCountdown = 30.0;
+        scTitle.textContent = `第 ${clearedStage} 关 突破成功！`;
+        scGold.textContent = `+${clearGold} 金`;
+        scCores.textContent = `+${clearCores} 核`;
+        btnScContinue.textContent = `▶ 继续第 ${clearedStage + 1} 关 (30s)`;
+        showOnlyOverlay(stageClearOverlay);
       }
 
       function applyGateEffect(g) {
         addParticles(game.playerX, PLAYER_Y - 12, g.value >= 0 ? '#38bdf8' : '#ef4444', 14, 1.1);
+        const squadCap = 45 + save.upgrades.hq * 4;
         if (g.kind === 'mult') {
-          const added = Math.min(game.squad, 42);
+          const added = Math.min(game.squad, 14, Math.max(0, squadCap - game.squad));
           game.squad += added;
           addFloatText(game.playerX, PLAYER_Y - 35, `小队 ×2 (+${added})`, '#38bdf8', 18);
           Sound.gatePass(true);
         } else if (g.kind === 'squad_neg' || g.kind === 'squad_pos') {
           if (g.value >= 0) {
-            game.squad += g.value;
+            game.squad = Math.min(squadCap, game.squad + g.value);
             addFloatText(game.playerX, PLAYER_Y - 35, `+${g.value} 队员!`, '#4ade80', 17);
             Sound.gatePass(true);
           } else {
@@ -2665,12 +2889,14 @@
             if (game.squad <= 0) endRun(false);
           }
         } else if (g.kind === 'rate') {
-          game.rateBonus += g.value / 100;
-          addFloatText(game.playerX, PLAYER_Y - 35, `射速 +${g.value}%`, '#38bdf8', 16);
+          game.rateLvl = Math.min(99, game.rateLvl + g.value);
+          game.rateBonus = 1 + game.rateLvl * 0.14;
+          addFloatText(game.playerX, PLAYER_Y - 35, `攻速 Lv.${game.rateLvl}!`, '#38bdf8', 16);
           Sound.gatePass(true);
         } else if (g.kind === 'dmg') {
-          game.dmgBonus += g.value / 100;
-          addFloatText(game.playerX, PLAYER_Y - 35, `火力 +${g.value}%`, '#fbbf24', 16);
+          game.dmgLvl = Math.min(99, game.dmgLvl + g.value);
+          game.dmgBonus = calcLevelDmgMul(game.dmgLvl);
+          addFloatText(game.playerX, PLAYER_Y - 35, `火力 Lv.${game.dmgLvl}!`, '#fbbf24', 16);
           Sound.gatePass(true);
         } else if (g.kind === 'shield') {
           game.shield += g.value;
@@ -2690,7 +2916,7 @@
       }
 
       function damagePlayerSquad(amount) {
-        if (game.invulnTimer > 0) return;
+        if (game.invulnTimer > 0 || game.overdriveTimer > 0) return;
         if (game.shield > 0) {
           game.shield--;
           game.invulnTimer = 0.35;
@@ -2716,20 +2942,15 @@
       function triggerAirstrike() {
         if (mode !== 'playing' || !game || game.skillCd > 0) return;
         Sound.unlock();
+        Sound.victory();
         game.skillCd = game.skillMaxCd;
-        addFloatText(LOGICAL_W / 2, LOGICAL_H * 0.44, '🚀 轨道导弹空袭锁定！', '#fde047', 19);
+        game.shake = 14;
+        addFloatText(LOGICAL_W / 2, LOGICAL_H * 0.42, '⚔️ 万剑归宗 · 全屏毁灭轰炸！', '#fde047', 20);
 
-        for (let i = 0; i < 6; i++) {
-          const tx = ROAD_LEFT + 40 + (i / 5) * (ROAD_W - 80) + (Math.random() - 0.5) * 26;
-          const ty = 135 + Math.random() * 290;
-          game.missiles.push({
-            tx, ty,
-            x: tx + 130,
-            y: ty - 340,
-            delay: i * 0.09,
-            flightTime: 0.32,
-            elapsed: 0
-          });
+        for (let i = 0; i < 12; i++) {
+          const tx = ROAD_LEFT + 30 + ((i % 4) / 3) * (ROAD_W - 60) + (Math.random() - 0.5) * 24;
+          const ty = 120 + Math.floor(i / 4) * 145 + (Math.random() - 0.5) * 35;
+          game.missiles.push({ tx, ty, x: tx + 120, y: ty - 360, delay: i * 0.055, flightTime: 0.26, elapsed: 0, isUlt: true });
         }
       }
 
@@ -2738,12 +2959,12 @@
         Sound.unlock();
         Sound.victory();
         game.overdriveCd = game.overdriveMaxCd;
-        game.overdriveTimer = 6.0;
-        game.shield += 2;
-        game.shake = 10;
-        game.screenFlash = 0.25;
-        game.screenFlashColor = 'rgba(56, 189, 248, 0.32)';
-        addFloatText(game.playerX, PLAYER_Y - 42, '🤖 机甲过载！射速×2 + 切割力场！', '#38bdf8', 18);
+        game.overdriveTimer = 9.0;
+        game.shield += 4;
+        game.shake = 12;
+        game.screenFlash = 0.3;
+        game.screenFlashColor = 'rgba(250, 204, 21, 0.38)';
+        addFloatText(game.playerX, PLAYER_Y - 44, '✨ 剑仙法相金身！9秒无敌·3倍剑雨！', '#fde047', 18);
       }
 
       function openMysteryBox(bx, by) {
@@ -2798,6 +3019,29 @@
           if (game.comboTimer <= 0) game.combo = 0;
         }
 
+        // Mid-stage 42% Elite Mini-Boss!
+        if (!game.miniBossSpawned && !game.bossSpawned && game.elapsed >= game.stageDuration * 0.42) {
+          spawnMiniBoss();
+        }
+        // Update Mini-Boss
+        if (game.miniBoss) {
+          const mb = game.miniBoss;
+          if (mb.hitFlash > 0) mb.hitFlash -= dt;
+          if (mb.y < mb.targetY) mb.y += 90 * dt;
+          else {
+            mb.x += mb.dir * 82 * dt;
+            if (mb.x < ROAD_LEFT + mb.r + 8) mb.dir = 1;
+            if (mb.x > ROAD_RIGHT - mb.r - 8) mb.dir = -1;
+            mb.attackTimer -= dt;
+            if (mb.attackTimer <= 0) {
+              mb.attackTimer = 2.2;
+              for (const k of [-0.55, 0, 0.55]) {
+                const ang = Math.PI / 2 + k;
+                game.enemyOrbs.push({ x: mb.x, y: mb.y + 20, vx: Math.cos(ang) * 215, vy: Math.sin(ang) * 215, r: 9, color: mb.dna.pal.glow, dmg: Math.max(1, Math.ceil(game.squad * 0.1)) });
+              }
+            }
+          }
+        }
         // Mid-stage 50% Tactical Airdrop!
         if (!game.midDropTriggered && game.elapsed >= game.stageDuration * 0.5) {
           game.midDropTriggered = true;
@@ -2844,7 +3088,7 @@
 
         // Auto-fire
         const weapon = WEAPONS[game.weaponTier];
-        const overdriveMul = (game.overdriveTimer > 0 || game.feverRushTimer > 0) ? 1.85 : 1.0;
+        const overdriveMul = game.overdriveTimer > 0 ? 2.8 : (game.feverRushTimer > 0 ? 1.9 : 1.0);
         const fireInterval = 1 / (game.baseRate * weapon.rateMul * game.rateBonus * overdriveMul);
         game.fireTimer -= dt;
         if (game.fireTimer <= 0) {
@@ -3001,6 +3245,32 @@
           }
         }
 
+        // Auto-Perk: Nine-Heavens Thunder (14% Max-HP Golden Bolt!)
+        if (game.perks.thunder) {
+          game.thunderTimer = (game.thunderTimer || 1.2) - dt;
+          if (game.thunderTimer <= 0) {
+            game.thunderTimer = Math.max(1.6, 3.2 - game.perks.thunder * 0.15);
+            let tTarget = game.boss || game.miniBoss;
+            if (!tTarget && game.zombies.length > 0) {
+              tTarget = game.zombies.reduce((best, z) => (z.hp > best.hp ? z : best), game.zombies[0]);
+            }
+            if (tTarget) {
+              Sound.zap();
+              game.lightningArcs.push({ x1: tTarget.x + (Math.random() - 0.5) * 40, y1: 0, x2: tTarget.x, y2: tTarget.y, life: 0.24 });
+              game.airstrikes.push({ x: tTarget.x, y: tTarget.y, r: 72, life: 0.3, maxLife: 0.3 });
+              const thDmg = tTarget.maxHp * Math.min(0.35, 0.12 + game.perks.thunder * 0.02);
+              if (tTarget === game.boss) {
+                damageBoss(thDmg, true, false);
+                addFloatText(tTarget.x, tTarget.y - 38, '🌩️ 天劫破甲!', '#fde047', 16);
+                if (mode !== 'playing') return;
+              } else {
+                tTarget.hp -= thDmg; tTarget.hitFlash = 0.15;
+                addFloatText(tTarget.x, tTarget.y - 20, '🌩️ 天雷!', '#fde047', 14);
+              }
+            }
+          }
+        }
+
         // Auto-Perk: Heavy Flamethrower Cone + Long-Range Piercing Magma Fireballs (Hits Boss!)
         if (game.perks.flame) {
           game.flameTimer -= dt;
@@ -3073,7 +3343,19 @@
           m.y = (m.ty - 340) * (1 - t) + m.ty * t;
           if (Math.random() < 0.7) addParticles(m.x, m.y, '#fb923c', 1, 0.3);
           if (t >= 1) {
-            triggerExplosion(m.tx, m.ty, 104, game.skillDmg);
+            const rad = m.isUlt ? 168 : 108;
+            triggerExplosion(m.tx, m.ty, rad, game.skillDmg * (m.isUlt ? 3.5 : 1));
+            if (m.isUlt) {
+              for (const z of game.zombies) {
+                if (Math.hypot(z.x - m.tx, z.y - m.ty) <= rad + z.r) { z.hp -= z.maxHp * 0.55; z.hitFlash = 0.15; }
+              }
+              if (game.miniBoss && Math.hypot(game.miniBoss.x - m.tx, game.miniBoss.y - m.ty) <= rad + game.miniBoss.r) {
+                game.miniBoss.hp -= game.miniBoss.maxHp * 0.14;
+              }
+              if (game.boss && Math.hypot(game.boss.x - m.tx, game.boss.y - m.ty) <= rad + game.boss.r) {
+                damageBoss(game.boss.maxHp * 0.045, true, false);
+              }
+            }
             game.missiles.splice(i, 1);
             if (mode !== 'playing') return;
           }
@@ -3105,6 +3387,12 @@
         } else if (game.boss) {
           const b = game.boss;
           if (b.hitFlash > 0) b.hitFlash -= dt;
+          b.tauntTimer = (b.tauntTimer || 3.5) - dt;
+          if (b.tauntTimer <= 0) {
+            b.tauntTimer = 4.2 + Math.random() * 2.0;
+            b.tauntText = b.stunTimer > 0 ? '哎哟闪着腰了！别趁机偷袭！' : (b.phase === 2 ? '卧槽真疼啊！不装了摊牌了！' : BOSS_TAUNTS[Math.floor(Math.random() * BOSS_TAUNTS.length)]);
+            Sound.bossScream(b.phase === 2 ? 'hurt' : 'laugh');
+          }
           if (b.enrageInvuln > 0) b.enrageInvuln = Math.max(0, b.enrageInvuln - dt);
 
           if (b.y < b.targetY && b.chargeState === 'none') {
@@ -3362,8 +3650,7 @@
               addParticles(bl.x, bl.y, g.value >= 0 ? '#38bdf8' : '#f87171', 2, 0.45);
               if (g.hitAcc >= g.hitsNeeded) {
                 g.hitAcc = 0;
-                g.value += g.step;
-                Sound.gateHit(g.value >= 0);
+                if (g.value < (g.maxVal || 99)) { g.value += g.step; Sound.gateHit(g.value >= 0); }
               }
               consumed = true;
               break;
@@ -3432,8 +3719,10 @@
             const z = game.zombies[j];
             if (Math.hypot(bl.x - z.x, bl.y - z.y) <= z.r + bl.r + 2) {
               const shieldMit = (z.type === 'shielder' && bl.pierce <= 1) ? 0.35 : 1.0;
+              const chillBonus = z.chillTimer > 0 ? 1.35 : 1.0;
               if (shieldMit < 1 && Math.random() < 0.35) addParticles(bl.x, bl.y, '#e2e8f0', 2, 0.7);
-              z.hp -= bl.dmg * shieldMit;
+              const pctDmg = game.perks.pctShred ? (z.maxHp * 0.025 * Math.min(12, game.perks.pctShred)) : 0;
+              z.hp -= (bl.dmg * shieldMit * chillBonus) + pctDmg;
               z.hitFlash = 0.09;
               z.y -= 2.2;
               if (game.perks.fire) z.burnTimer = 2.5;
@@ -3459,10 +3748,32 @@
           }
           if (consumed) { game.bullets.splice(i, 1); continue; }
 
+          // Mini-Boss
+          if (game.miniBoss && Math.hypot(bl.x - game.miniBoss.x, bl.y - game.miniBoss.y) <= game.miniBoss.r + bl.r) {
+            const mb = game.miniBoss;
+            mb.hp -= bl.dmg; mb.hitFlash = 0.08;
+            addParticles(bl.x, bl.y, mb.dna.pal.glow, 2, 0.6);
+            game.bullets.splice(i, 1);
+            if (mb.hp <= 0) {
+              const bx = mb.x, by = mb.y;
+              const mbGold = Math.round((95 + game.stage * 40) * game.goldMul);
+              game.goldEarned += mbGold;
+              game.coresEarnedInRun += 1;
+              game.miniBoss = null;
+              Sound.explosion();
+              addParticles(bx, by, '#fde047', 26, 1.5);
+              addFloatText(bx, by, `⚔️ 击杀小Boss! +${mbGold}金 +1核!`, '#fde047', 16);
+              openPerkSelection();
+              if (mode !== 'playing') return;
+            }
+            continue;
+          }
+
           // Boss
           if (game.boss && Math.hypot(bl.x - game.boss.x, bl.y - game.boss.y) <= game.boss.r + bl.r) {
             addParticles(bl.x, bl.y, bl.color, 2, 0.6);
-            damageBoss(bl.dmg, bl.isCrit, false);
+            const bossPct = game.perks.pctShred ? (game.boss.maxHp * 0.004 * Math.min(10, game.perks.pctShred)) : 0;
+            damageBoss(bl.dmg + bossPct, bl.isCrit, false);
             game.bullets.splice(i, 1);
             if (mode !== 'playing') return;
           }
@@ -3513,7 +3824,7 @@
           if (z.hitFlash > 0) z.hitFlash -= dt;
           if (z.burnTimer > 0) {
             z.burnTimer -= dt;
-            z.hp -= game.baseDmg * 0.65 * dt;
+            z.hp -= (game.baseDmg * 0.9 + z.maxHp * 0.05) * dt;
             if (Math.random() < 0.25) addParticles(z.x, z.y - 4, '#f97316', 1, 0.35);
             if (z.hp <= 0) { killZombie(i); continue; }
           }
@@ -3559,7 +3870,13 @@
             game.zombies.splice(i, 1);
             continue;
           }
-          if (z.y > LOGICAL_H + 40) game.zombies.splice(i, 1);
+          if (z.y > PLAYER_Y + 46) {
+            if (z.type !== 'goblin') {
+              damagePlayerSquad(Math.max(1, Math.ceil(game.squad * 0.06)));
+              addFloatText(z.x, PLAYER_Y + 12, '⚠️ 防线失守!', '#f87171', 13);
+            }
+            game.zombies.splice(i, 1);
+          }
         }
 
         // Enemy orbs
@@ -3784,7 +4101,7 @@
           ctx.textBaseline = 'middle';
           let mainText = '';
           if (gate.kind === 'mult') mainText = '×2';
-          else if (gate.kind === 'rate' || gate.kind === 'dmg') mainText = `+${gate.value}%`;
+          else if (gate.kind === 'rate' || gate.kind === 'dmg') mainText = `Lv+${gate.value}`;
           else if (gate.kind === 'shield') mainText = `🛡️ +${gate.value}`;
           else if (gate.kind === 'drone') mainText = '🛸 +1';
           else if (gate.kind === 'airstrike_cd') mainText = '🚀 就绪';
@@ -3931,10 +4248,14 @@
             ctx.fill();
           }
 
-          // Head
-          ctx.fillStyle = skinCol;
+          // 3D Volumetric Shaded Head (top-left key light + rim shadow)
+          const zHeadGrad = ctx.createRadialGradient(-r * 0.2, -r * 0.05, r * 0.08, 0, r * 0.14, r * 0.65);
+          zHeadGrad.addColorStop(0, flash ? '#ffffff' : '#f8fafc');
+          zHeadGrad.addColorStop(0.28, skinCol);
+          zHeadGrad.addColorStop(1, '#0f172a');
+          ctx.fillStyle = zHeadGrad;
           ctx.beginPath();
-          ctx.arc(0, r * 0.14, r * 0.62, 0, Math.PI * 2);
+          ctx.arc(0, r * 0.14, r * 0.64, 0, Math.PI * 2);
           ctx.fill();
           ctx.strokeStyle = '#0f172a';
           ctx.lineWidth = 1.5;
@@ -3988,124 +4309,157 @@
           ctx.restore();
         }
 
-        // Render Epic Multi-Part Articulated Boss
-        if (g.boss) {
-          const b = g.boss;
+        // Reusable Procedural 3D Boss / Mini-Boss Renderer (Randomized DNA every time!)
+        function drawProcedural3DBoss(b, isMini) {
           ctx.save();
           ctx.translate(b.x, b.y);
-          const breathe = 1 + Math.sin(now * 0.007) * 0.035;
-          const isP2 = b.phase === 2;
-          const windingUp = b.slamWindup > 0 || b.chargeState === 'windup';
+          const dna = b.dna || { body: 'hex_mech', limb: 'dual_axes', head: 'horned_skull', pal: { main: '#b91c1c', dark: '#450a0a', glow: '#f97316', rim: '#fde047' } };
+          const sc = isMini ? 0.68 : 1.0;
+          const breathe = (1 + Math.sin(now * 0.007 + (dna.seed || 0)) * 0.035) * sc;
           const flash = b.hitFlash > 0;
+          const p = dna.pal;
 
-          // Boss ground shadow & menacing aura
-          const auraR = b.r + 16 + Math.sin(now * 0.01) * 5;
-          ctx.fillStyle = isP2 ? 'rgba(249, 115, 22, 0.28)' : 'rgba(220, 38, 38, 0.22)';
-          ctx.beginPath();
-          ctx.arc(0, 4, auraR, 0, Math.PI * 2);
-          ctx.fill();
+          // 3D Ground Elevation Shadow + Volumetric Glow
+          ctx.fillStyle = 'rgba(0,0,0,0.52)';
+          ctx.beginPath(); ctx.ellipse(0, 26 * sc, b.r * 1.15, b.r * 0.52, 0, 0, Math.PI * 2); ctx.fill();
+          const ag = ctx.createRadialGradient(0, 0, b.r * 0.25, 0, 0, b.r + 24 * sc);
+          ag.addColorStop(0, p.glow + '44'); ag.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(0, 0, b.r + 24 * sc, 0, Math.PI * 2); ctx.fill();
 
+          if (b.stunTimer > 0) {
+            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.ellipse(0, -b.r - 8, 28, 8, 0, 0, Math.PI * 2); ctx.stroke();
+          }
           if (b.enrageInvuln > 0) {
-            ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.arc(0, 0, b.r + 14, 0, Math.PI * 2);
-            ctx.stroke();
+            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(0, 0, b.r + 16, 0, Math.PI * 2); ctx.stroke();
           }
 
           ctx.scale(breathe, breathe);
 
-          // Huge articulated clawed arms (raise forward/outward during windup!)
-          const armRaise = windingUp ? -16 : Math.sin(now * 0.008) * 6;
-          const armCol = flash ? '#ffffff' : (isP2 ? '#b91c1c' : '#7f1d1d');
-          ctx.strokeStyle = armCol;
-          ctx.lineWidth = 16;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(-b.r * 0.78, -6);
-          ctx.lineTo(-b.r * 1.12, 22 + armRaise);
-          ctx.lineTo(-b.r * 0.78, 48 + armRaise);
-          ctx.moveTo(b.r * 0.78, -6);
-          ctx.lineTo(b.r * 1.12, 22 + armRaise);
-          ctx.lineTo(b.r * 0.78, 48 + armRaise);
-          ctx.stroke();
-
-          // Giant glowing claws
-          ctx.fillStyle = isP2 ? '#fde047' : '#fca5a5';
-          for (const side of [-1, 1]) {
-            const cx = side * b.r * 0.78;
-            const cy = 48 + armRaise;
-            ctx.beginPath();
-            ctx.moveTo(cx - 7, cy);
-            ctx.lineTo(cx - 4, cy + 16);
-            ctx.lineTo(cx, cy + 4);
-            ctx.lineTo(cx + 4, cy + 16);
-            ctx.lineTo(cx + 7, cy);
-            ctx.closePath();
-            ctx.fill();
+          // Procedural Limbs / Appendages
+          const swing = Math.sin(now * 0.011 + (dna.seed || 0));
+          if (dna.limb === 'dual_axes') {
+            for (const side of [-1, 1]) {
+              ctx.save(); ctx.translate(side * 48, 12); ctx.rotate(side * swing * 0.42);
+              ctx.strokeStyle = '#78350f'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(0, 38); ctx.stroke();
+              ctx.fillStyle = p.glow; ctx.beginPath(); ctx.arc(side * 6, 30, 20, -1.4, 1.4, side < 0); ctx.closePath(); ctx.fill();
+              ctx.restore();
+            }
+          } else if (dna.limb === 'spider_legs') {
+            ctx.strokeStyle = '#64748b'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+            for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+              ctx.beginPath(); ctx.moveTo(sx * 24, sy * 14); ctx.lineTo(sx * 58, sy * 28 + sx * swing * 5); ctx.lineTo(sx * 68, sy * 48 + sx * swing * 5); ctx.stroke();
+            }
+          } else if (dna.limb === 'tentacles') {
+            ctx.strokeStyle = flash ? '#fff' : p.dark; ctx.lineWidth = 10; ctx.lineCap = 'round';
+            for (let t = 0; t < 6; t++) {
+              const ba = (t / 6) * Math.PI * 2 + swing * 0.25;
+              ctx.beginPath(); ctx.moveTo(Math.cos(ba) * 24, Math.sin(ba) * 22);
+              ctx.quadraticCurveTo(Math.cos(ba + 0.3) * 56, Math.sin(ba + 0.3) * 52, Math.cos(ba) * 72, Math.sin(ba) * 62); ctx.stroke();
+            }
+          } else if (dna.limb === 'laser_cannons') {
+            ctx.fillStyle = '#334155'; ctx.strokeStyle = p.rim; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(-56, 4, 20, 46, 5); ctx.roundRect(36, 4, 20, 46, 5); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = p.glow; ctx.fillRect(-52, 42, 12, 9); ctx.fillRect(40, 42, 12, 9);
+          } else if (dna.limb === 'orbit_shards') {
+            for (let k = 0; k < 4; k++) {
+              const a = now * 0.0045 + (k / 4) * Math.PI * 2;
+              ctx.save(); ctx.translate(Math.cos(a) * 62, Math.sin(a) * 46); ctx.rotate(a);
+              ctx.fillStyle = p.glow; ctx.strokeStyle = p.rim; ctx.lineWidth = 1.5;
+              ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(8, 0); ctx.lineTo(0, 14); ctx.lineTo(-8, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+              ctx.restore();
+            }
+          } else {
+            // Scythe wings
+            ctx.fillStyle = p.dark; ctx.strokeStyle = p.glow; ctx.lineWidth = 2.5;
+            for (const side of [-1, 1]) {
+              ctx.beginPath(); ctx.moveTo(side * 28, -10); ctx.quadraticCurveTo(side * 76, -26 + swing * 8, side * 66, 36); ctx.lineTo(side * 34, 16); ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
           }
 
-          // Hulking armored carapace torso
-          ctx.fillStyle = flash ? '#ffffff' : (isP2 ? '#991b1b' : '#581c28');
-          ctx.beginPath();
-          ctx.ellipse(0, -4, b.r * 0.96, b.r * 0.82, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = isP2 ? '#fb923c' : '#fca5a5';
-          ctx.lineWidth = 3.5;
-          ctx.stroke();
+          // Procedural 3D-Shaded Hull Body
+          const bg = ctx.createRadialGradient(-14, -14, 8, 0, 0, 56);
+          bg.addColorStop(0, flash ? '#fff' : p.glow);
+          bg.addColorStop(0.45, flash ? '#fff' : p.main);
+          bg.addColorStop(1, flash ? '#fff' : p.dark);
+          ctx.fillStyle = bg; ctx.strokeStyle = b.phase === 2 ? '#fde047' : p.rim; ctx.lineWidth = 3.5;
 
-          // Armored shoulder plates with spikes
-          ctx.fillStyle = flash ? '#ffffff' : '#334155';
-          ctx.beginPath();
-          ctx.roundRect(-b.r * 1.02, -b.r * 0.56, 26, 36, 8);
-          ctx.roundRect(b.r * 1.02 - 26, -b.r * 0.56, 26, 36, 8);
-          ctx.fill();
-          ctx.strokeStyle = '#94a3b8';
-          ctx.lineWidth = 2;
-          ctx.stroke();
+          if (dna.body === 'hex_mech') {
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 - Math.PI / 6; if (k === 0) ctx.moveTo(Math.cos(a) * 52, Math.sin(a) * 48); else ctx.lineTo(Math.cos(a) * 52, Math.sin(a) * 48); }
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          } else if (dna.body === 'obsidian_diamond') {
+            ctx.beginPath(); ctx.moveTo(0, -54); ctx.lineTo(50, 0); ctx.lineTo(0, 52); ctx.lineTo(-50, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+          } else if (dna.body === 'cyber_titan') {
+            ctx.beginPath(); ctx.roundRect(-48, -42, 96, 84, 18); ctx.fill(); ctx.stroke();
+          } else {
+            ctx.beginPath(); ctx.ellipse(0, -2, 52, 44, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
 
-          // Pulsing mutated dorsal reactor core
-          const coreGlow = 12 + Math.sin(now * 0.02) * 3;
-          ctx.fillStyle = isP2 ? '#fde047' : '#f97316';
-          ctx.beginPath();
-          ctx.arc(0, -16, coreGlow, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(0, -16, coreGlow * 0.45, 0, Math.PI * 2);
-          ctx.fill();
+          // 3D Top Specular Highlight + Reactor Core
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          ctx.beginPath(); ctx.ellipse(-14, -18, 18, 10, -0.4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = p.rim; ctx.beginPath(); ctx.arc(0, -14, 11 + swing * 2, 0, Math.PI * 2); ctx.fill();
 
-          // Horned Skull Head
-          ctx.fillStyle = flash ? '#ffffff' : '#450a0a';
-          ctx.beginPath();
-          ctx.arc(0, 14, 24, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = isP2 ? '#fde047' : '#ef4444';
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-
-          // Curved Demon Horns
-          ctx.strokeStyle = '#e2e8f0';
-          ctx.lineWidth = 5;
-          ctx.beginPath();
-          ctx.moveTo(-16, 4); ctx.quadraticCurveTo(-34, -12, -26, -26);
-          ctx.moveTo(16, 4); ctx.quadraticCurveTo(34, -12, 26, -26);
-          ctx.stroke();
-
-          // Glowing Eyes & Fangs
-          ctx.fillStyle = isP2 ? '#ffffff' : '#fde047';
-          ctx.beginPath();
-          ctx.arc(-9, 18, 5, 0, Math.PI * 2);
-          ctx.arc(9, 18, 5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#f8fafc';
-          ctx.beginPath();
-          ctx.moveTo(-8, 28); ctx.lineTo(-5, 35); ctx.lineTo(-2, 28);
-          ctx.moveTo(2, 28); ctx.lineTo(5, 35); ctx.lineTo(8, 28);
-          ctx.fill();
+          // Procedural Head / Crest
+          ctx.fillStyle = flash ? '#fff' : p.dark;
+          ctx.beginPath(); ctx.arc(0, 14, 22, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = p.glow; ctx.lineWidth = 2.2; ctx.stroke();
+          if (dna.head === 'horned_skull') {
+            ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.moveTo(-15, 4); ctx.quadraticCurveTo(-34, -14, -24, -28); ctx.moveTo(15, 4); ctx.quadraticCurveTo(34, -14, 24, -28); ctx.stroke();
+          } else if (dna.head === 'propeller_hat') {
+            ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, -4, 16, Math.PI, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4;
+            const pw = 22 * Math.sin(now * 0.035);
+            ctx.beginPath(); ctx.moveTo(-pw, -20); ctx.lineTo(pw, -20); ctx.stroke();
+          }
+          if (dna.head === 'googly_derp') {
+            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-10, 12, 9, 0, Math.PI * 2); ctx.arc(10, 14, 6.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0f172a'; ctx.beginPath();
+            ctx.arc(-10 + Math.cos(now * 0.015) * 4, 12 + Math.sin(now * 0.015) * 4, 3.5, 0, Math.PI * 2);
+            ctx.arc(10 - Math.cos(now * 0.02) * 2.5, 14 + Math.sin(now * 0.02) * 2.5, 2.8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#f8fafc'; ctx.fillRect(-5, 24, 5, 7); ctx.fillRect(1, 24, 5, 5);
+          } else if (dna.head === 'cool_shades') {
+            ctx.fillStyle = '#020617'; ctx.fillRect(-20, 10, 17, 9); ctx.fillRect(3, 10, 17, 9); ctx.fillRect(-3, 12, 6, 3);
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(-17, 12, 5, 2); ctx.fillRect(6, 12, 5, 2);
+            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 22, 8, 0.1, Math.PI - 0.1); ctx.stroke();
+          } else if (dna.head === 'triple_eye') {
+            ctx.fillStyle = '#fde047';
+            for (const [ex, ey] of [[-10, 16], [0, 21], [10, 16]]) { ctx.beginPath(); ctx.arc(ex, ey, 4.5, 0, Math.PI * 2); ctx.fill(); }
+          } else {
+            ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(-8, 16, 4.5, 0, Math.PI * 2); ctx.arc(8, 16, 4.5, 0, Math.PI * 2); ctx.fill();
+          }
 
           ctx.restore();
+
+          if (!isMini && b.tauntText) {
+            ctx.save();
+            const txt = b.tauntText;
+            ctx.font = '800 11px Inter, sans-serif';
+            const tw = Math.min(205, ctx.measureText(txt).width + 18);
+            const bx = Math.max(ROAD_LEFT + 6, Math.min(ROAD_RIGHT - tw - 6, b.x - tw / 2));
+            const by = b.y - b.r - 36;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.96)'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(bx, by, tw, 24, 10); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(txt, bx + tw / 2, by + 12);
+            ctx.restore();
+          }
+
+          // Mini-Boss overhead HP bar
+          if (isMini) {
+            const bw = 76;
+            ctx.fillStyle = 'rgba(0,0,0,0.72)'; ctx.fillRect(b.x - bw / 2, b.y - b.r - 18, bw, 7);
+            ctx.fillStyle = p.glow; ctx.fillRect(b.x - bw / 2, b.y - b.r - 18, bw * Math.max(0, b.hp / b.maxHp), 7);
+            ctx.fillStyle = '#fde047'; ctx.font = '800 10px Inter, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('⚔️ ' + b.name, b.x, b.y - b.r - 24);
+          }
         }
+
+        if (g.miniBoss) drawProcedural3DBoss(g.miniBoss, true);
+        if (g.boss) drawProcedural3DBoss(g.boss, false);
 
         // Enemy Orbs
         for (const orb of g.enemyOrbs) {
@@ -4233,90 +4587,62 @@
 
         for (let i = positions.length - 1; i >= 0; i--) {
           const p = positions[i];
-          const sc = p.isHero ? 1.25 : 0.88;
-          const legSwing = (i % 2 === 0 ? stride : -stride) * 3.2;
+          const isAvatar = p.isHero && g.overdriveTimer > 0;
+          const sc = isAvatar ? 1.65 : (p.isHero ? 1.3 : 0.92);
+          const hover = Math.sin(now * 0.008 + i) * 2.2;
 
           ctx.save();
-          ctx.translate(p.x, p.y);
+          ctx.translate(p.x, p.y + hover);
           if (g.invulnTimer > 0 && Math.floor(now / 60) % 2 === 0) ctx.globalAlpha = 0.5;
           ctx.scale(sc, sc);
 
-          // Ground shadow
-          ctx.fillStyle = 'rgba(0,0,0,0.45)';
+          ctx.fillStyle = 'rgba(0,0,0,0.42)';
+          ctx.beginPath(); ctx.ellipse(0, 14, 11, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+
+          // Glowing 3D Flying Immortal Sword underfoot (脚踏发光仙剑!)
+          ctx.fillStyle = isAvatar ? '#fde047' : '#7dd3fc';
           ctx.beginPath();
-          ctx.ellipse(0, 8, 10, 4.5, 0, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(0, -17); ctx.lineTo(4.2, -5); ctx.lineTo(3.2, 11); ctx.lineTo(-3.2, 11); ctx.lineTo(-4.2, -5);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#f59e0b'; ctx.fillRect(-6, 6, 12, 2.5);
 
           if (p.isHero) {
-            // Hero tactical radar ring
-            ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
-            ctx.lineWidth = 1.6;
+            ctx.save(); ctx.rotate(now * 0.003);
+            ctx.strokeStyle = isAvatar ? '#fde047' : 'rgba(56, 189, 248, 0.8)';
+            ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+            ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]); ctx.restore();
+
+            const wave = Math.sin(now * 0.015) * 4.5;
+            ctx.strokeStyle = isAvatar ? '#fde047' : '#f43f5e'; ctx.lineWidth = 2.6;
             ctx.beginPath();
-            ctx.arc(0, 1, 14, 0, Math.PI * 2);
+            ctx.moveTo(-7, 0); ctx.quadraticCurveTo(-13, 8, -9 + wave, 17);
+            ctx.moveTo(7, 0); ctx.quadraticCurveTo(13, 8, 9 + wave, 17);
             ctx.stroke();
-
-            // Flowing crimson tactical cape waving behind
-            const wave = Math.sin(now * 0.014) * 3.5;
-            ctx.fillStyle = '#dc2626';
-            ctx.beginPath();
-            ctx.moveTo(-6, 2);
-            ctx.lineTo(6, 2);
-            ctx.lineTo(8 + wave, 15);
-            ctx.lineTo(-8 + wave, 15);
-            ctx.closePath();
-            ctx.fill();
           }
 
-          // Animated stepping boots
-          ctx.fillStyle = '#0f172a';
-          ctx.beginPath();
-          ctx.ellipse(-3.8, 5 + legSwing, 2.6, 3.4, 0, 0, Math.PI * 2);
-          ctx.ellipse(3.8, 5 - legSwing, 2.6, 3.4, 0, 0, Math.PI * 2);
-          ctx.fill();
+          // 3D Flowing Daoist Immortal Robes (仙侠白青道袍)
+          const robeGrad = ctx.createRadialGradient(-3, -3, 1, 0, 0, 11);
+          robeGrad.addColorStop(0, '#ffffff');
+          robeGrad.addColorStop(0.5, isAvatar ? '#fde047' : (p.isHero ? '#e0f2fe' : '#bae6fd'));
+          robeGrad.addColorStop(1, isAvatar ? '#b45309' : (p.isHero ? '#0284c7' : '#1d4ed8'));
+          ctx.fillStyle = robeGrad;
+          ctx.beginPath(); ctx.roundRect(-10, -4, 20, 10, 5); ctx.fill();
+          ctx.strokeStyle = isAvatar ? '#fef08a' : '#38bdf8'; ctx.lineWidth = 1.2; ctx.stroke();
 
-          // Tactical backpack
-          ctx.fillStyle = p.isHero ? '#475569' : '#1e293b';
-          ctx.beginPath();
-          ctx.roundRect(-5, 2, 10, 6, 2);
-          ctx.fill();
-
-          // Armored shoulders / chest rig
-          ctx.fillStyle = p.isHero ? '#0284c7' : '#1d4ed8';
-          ctx.beginPath();
-          ctx.roundRect(-9.5, -4, 19, 9, 4.5);
-          ctx.fill();
-          ctx.strokeStyle = p.isHero ? '#bae6fd' : '#60a5fa';
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-
-          // Detailed Weapon (evolves visually with tier + recoils!)
-          ctx.save();
-          ctx.translate(4.5, -5 + recoil);
-          ctx.fillStyle = '#1e293b';
-          ctx.fillRect(-1.5, -11, 3.4, 11);
-          if (g.weaponTier >= 3) {
-            // Twin barrel / Heavy gun shroud
-            ctx.fillStyle = '#475569';
-            ctx.fillRect(-3, -10, 6.2, 8);
-          }
+          ctx.save(); ctx.translate(8, -7 + recoil);
           ctx.fillStyle = wColor;
-          ctx.fillRect(-1, -13, 2.4, g.weaponTier >= 4 ? 6 : 3);
+          ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(2.6, 2); ctx.lineTo(-2.6, 2); ctx.closePath(); ctx.fill();
           ctx.restore();
 
-          // Tactical Helmet
-          ctx.fillStyle = p.isHero ? '#0ea5e9' : '#2563eb';
-          ctx.beginPath();
-          ctx.arc(0, -1, 6.6, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#e0f2fe';
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
-
-          // Glowing HUD Visor
-          ctx.fillStyle = p.isHero ? '#fde047' : '#7dd3fc';
-          ctx.beginPath();
-          ctx.roundRect(-4.5, -6, 9, 3.2, 1.5);
-          ctx.fill();
+          // 3D Shaded Head + Black Hair Bun & Jade Hairpin (束发玉冠)
+          const headGrad = ctx.createRadialGradient(-2, -3, 1, 0, -1, 6.5);
+          headGrad.addColorStop(0, '#334155'); headGrad.addColorStop(1, '#020617');
+          ctx.fillStyle = headGrad;
+          ctx.beginPath(); ctx.arc(0, -1, 6.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(0, 1.5, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = isAvatar ? '#fde047' : '#22d3ee'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(-5.5, 1.5); ctx.lineTo(5.5, 1.5); ctx.stroke();
 
           ctx.restore();
         }
@@ -4580,7 +4906,16 @@
         lastFrameTime = ts;
 
         try {
-          if (mode === 'playing') update(dt);
+          if (mode === 'playing') {
+            update(dt);
+          } else if (mode === 'stage_clear' && game) {
+            game.clearCountdown -= dt;
+            const sec = Math.max(0, Math.ceil(game.clearCountdown));
+            btnScContinue.textContent = `▶ 继续第 ${game.pendingNextStage} 关 (${sec}s)`;
+            if (game.clearCountdown <= 0) {
+              proceedToNextEndlessStage();
+            }
+          }
           render();
         } catch (err) {
           console.error('Frame error recovered:', err);
@@ -4591,7 +4926,7 @@
       // 11. UI, Bounties & Post-Victory Bonus Picker
       // ==========================================
       function showOnlyOverlay(el) {
-        [menuOverlay, perkOverlay, pauseOverlay, resultOverlay, resetOverlay, nameOverlay, lbOverlay].forEach(o => o.classList.remove('active'));
+        [menuOverlay, perkOverlay, pauseOverlay, stageClearOverlay, resultOverlay, resetOverlay, nameOverlay, lbOverlay].forEach(o => o.classList.remove('active'));
         if (el) el.classList.add('active');
       }
 
@@ -4733,6 +5068,8 @@
         bossWarning.classList.remove('show');
         comboBanner.classList.remove('show');
         showOnlyOverlay(null);
+        const bgmName = Sound.startBgm(true);
+        showToast(`🎵 随机电音：${bgmName}`);
         updateHUD();
       }
 
@@ -4785,6 +5122,7 @@
       }
 
       function openShelter() {
+        Sound.stopBgm();
         mode = 'menu';
         keys.left = false;
         keys.right = false;
@@ -4857,6 +5195,18 @@
       });
 
       document.getElementById('btn-start').addEventListener('click', () => startStage(save.selectedStage));
+
+      function syncAutoPickBtn() {
+        btnAutoPick.textContent = save.autoPick ? '🤖自动' : '🤖手动';
+        btnAutoPick.style.borderColor = save.autoPick ? '#22c55e' : 'rgba(148,163,184,0.3)';
+        btnAutoPick.style.color = save.autoPick ? '#86efac' : '#f8fafc';
+      }
+      btnAutoPick.addEventListener('click', () => {
+        save.autoPick = !save.autoPick;
+        persistSave();
+        syncAutoPickBtn();
+        showToast(save.autoPick ? '已开启：自动选择战术空投（不中断战斗）' : '已切换：手动选择战术空投');
+      });
 
       btnMute.addEventListener('click', () => {
         const m = Sound.toggleMute();
@@ -4989,6 +5339,11 @@
           openShelter();
         }
       });
+      btnScContinue.addEventListener('click', () => proceedToNextEndlessStage());
+      document.getElementById('btn-sc-retreat').addEventListener('click', () => {
+        Sound.stopBgm();
+        endRun(true);
+      });
       document.getElementById('btn-result-retry').addEventListener('click', () => startStage(game ? game.stage : save.selectedStage));
       document.getElementById('btn-result-shelter').addEventListener('click', openShelter);
 
@@ -5053,6 +5408,7 @@
       window.addEventListener('resize', resizeCanvas);
       window.addEventListener('load', () => {
         loadSave();
+        syncAutoPickBtn();
         renderShelterMenu();
         resizeCanvas();
         if (rafId) cancelAnimationFrame(rafId);
